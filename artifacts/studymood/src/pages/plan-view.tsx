@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Clock, BookOpen, Coffee } from "lucide-react";
+import { ArrowLeft, Clock, BookOpen, Coffee, HelpCircle } from "lucide-react";
 
 type ScheduleBlock = {
   startTime: string;
@@ -118,6 +118,24 @@ export default function PlanView() {
             <div className="mt-3 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-700">
               <span className="font-semibold">Upcoming exam:</span> {plan.examSubject}
               {plan.examDate && ` on ${new Date(plan.examDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
+            </div>
+          )}
+
+          {plan.difficultSubject && (
+            <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm text-amber-700">
+                <HelpCircle className="h-4 w-4 shrink-0" />
+                <span>Need help with <strong>{plan.difficultSubject}</strong>?</span>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0 border-amber-300 text-amber-700 hover:bg-amber-100 hover:border-amber-400 gap-1.5 text-xs"
+                onClick={() => setLocation(`/doubts?subject=${encodeURIComponent(plan.difficultSubject!)}`)}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Find Resources
+              </Button>
             </div>
           )}
         </CardContent>
