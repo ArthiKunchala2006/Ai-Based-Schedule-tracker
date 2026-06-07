@@ -10,6 +10,7 @@ export const usersTable = pgTable("users", {
   branch: text("branch"),
   year: text("year"),
   semester: text("semester"),
+  lastDetectedMood: text("last_detected_mood"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

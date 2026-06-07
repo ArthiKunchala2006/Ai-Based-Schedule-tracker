@@ -13,6 +13,7 @@ import PlanView from "@/pages/plan-view";
 import Plans from "@/pages/plans";
 import ProgressPage from "@/pages/progress";
 import Profile from "@/pages/profile";
+import MoodDetection from "@/pages/mood-detection";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -53,6 +54,7 @@ function Router() {
         <Route path="/plans" component={() => <ProtectedRoute component={Plans} />} />
         <Route path="/progress" component={() => <ProtectedRoute component={ProgressPage} />} />
         <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
+        <Route path="/mood" component={() => <ProtectedRoute component={MoodDetection} />} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>

@@ -50,14 +50,25 @@ export default function Dashboard() {
             {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
           </p>
         </div>
-        <Button
-          onClick={() => setLocation("/plan/new")}
-          className="gap-2 shadow-lg shadow-primary/20"
-          data-testid="button-generate-schedule"
-        >
-          <Plus className="h-4 w-4" />
-          Generate New Schedule
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setLocation("/mood")}
+            className="gap-2"
+            data-testid="button-scan-mood"
+          >
+            <Brain className="h-4 w-4" />
+            Scan Mood
+          </Button>
+          <Button
+            onClick={() => setLocation("/plan/new")}
+            className="gap-2 shadow-lg shadow-primary/20"
+            data-testid="button-generate-schedule"
+          >
+            <Plus className="h-4 w-4" />
+            New Schedule
+          </Button>
+        </div>
       </div>
 
       {/* Stats grid */}

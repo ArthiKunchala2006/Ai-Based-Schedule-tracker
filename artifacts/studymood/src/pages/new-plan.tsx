@@ -40,7 +40,28 @@ export default function NewPlan() {
   const [hasExam, setHasExam] = useState<boolean | null>(null);
   const [examSubject, setExamSubject] = useState("");
   const [examDate, setExamDate] = useState("");
-  const [mood, setMood] = useState<Mood | null>(null);
+
+  // Read detected mood from localStorage (set by MoodDetection page)
+  const getDetectedMood = (): { mood: Mood; emotion: string; confidence: number } | null => {
+    try {
+      const stored = localStorage.getItem("studymood_detected_mood") as Mood | null;
+      const emotionRaw = localStorage.getItem("studymood_detected_emotion");
+      if (!stored || !["happy", "neutral", "tired", "stressed"].includes(stored)) return null;
+      const emotionData = emotionRaw ? JSON.parse(emotionRaw) : null;
+      // Expire after 30 minutes
+      if (emotionData && Date.now() - emotionData.timestamp > 30 * 60 * 1000) {
+        localStorage.removeItem("studymood_detected_mood");
+        localStorage.removeItem("studymood_detected_emotion");
+        return null;
+      }
+      return emotionData ? { mood: stored, emotion: emotionData.emotion, confidence: emotionData.confidence } : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const detectedMoodData = getDetectedMood();
+  const [mood, setMood] = useState<Mood | null>(detectedMoodData?.mood ?? null);
 
   const createPlan = useCreatePlan({
     mutation: {
@@ -288,10 +309,34 @@ export default function NewPlan() {
           {/* Step 5: Mood */}
           {step === 5 && (
             <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/40 text-sm text-muted-foreground">
-                <Camera className="h-5 w-5 shrink-0" />
-                <p>Camera mood detection coming soon — select your mood below</p>
-              </div>
+              {detectedMoodData ? (
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+                  <Camera className="h-5 w-5 shrink-0 text-emerald-600" />
+                  <div className="flex-1">
+                    <p className="font-medium">Mood detected via camera</p>
+                    <p className="text-xs text-emerald-600 mt-0.5">
+                      Detected <span className="capitalize font-medium">{detectedMoodData.emotion}</span> with {Math.round(detectedMoodData.confidence * 100)}% confidence → <span className="capitalize font-medium">{detectedMoodData.mood}</span> study mode
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setLocation("/mood")}
+                    className="text-xs underline underline-offset-2 shrink-0 hover:text-emerald-900"
+                  >
+                    Rescan
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-muted/40 border border-border/50 text-sm">
+                  <div className="flex items-center gap-3 text-muted-foreground">
+                    <Camera className="h-5 w-5 shrink-0" />
+                    <p>Let AI detect your mood from your camera</p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={() => setLocation("/mood")} className="gap-1.5 shrink-0">
+                    <Camera className="h-3.5 w-3.5" />
+                    Scan
+                  </Button>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 {MOOD_OPTIONS.map(option => {
                   const Icon = option.icon;
