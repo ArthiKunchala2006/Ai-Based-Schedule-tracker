@@ -1,0 +1,202 @@
+Build a complete working web application called **StudyMood AI**.
+
+Project Description:
+StudyMood AI is an AI-powered student scheduling assistant that generates personalized study schedules based on available study time, selected subjects, difficult subjects, upcoming exams, and facial expression analysis.
+
+Technology Stack:
+
+* Frontend: HTML, CSS, JavaScript
+* Backend: Python Flask
+* Database: SQLite
+* Responsive Mobile-Friendly UI
+* Modern Student Dashboard Design
+
+Authentication Module:
+
+* Student Registration
+* Student Login
+* Student Logout
+* Session Management
+
+Student Profile:
+Store:
+
+* Name
+* Branch
+* Academic Year
+* Semester
+
+Dashboard:
+After login display:
+
+* Welcome Student
+* Today's Study Plan
+* Study Streak
+* Productivity Score
+* Generate New Schedule Button
+
+Daily Planning Form:
+
+Question 1:
+How many hours are available for study today?
+
+Input:
+
+* Number field (1-12 hours)
+
+Question 2:
+Which subjects do you want to study today?
+
+Allow:
+
+* Multiple subject selection
+* Custom subject addition
+
+Question 3:
+Which subject do you find most difficult?
+
+Dropdown:
+
+* Selected subjects only
+
+Question 4:
+Do you have any exam within the next 7 days?
+
+Options:
+
+* Yes
+* No
+
+If Yes:
+Ask:
+
+* Subject Name
+* Exam Date
+
+Question 5:
+Mood Detection
+
+For now create a prototype mood detection page with:
+
+* Camera placeholder
+* Mood selection buttons:
+
+  * Happy
+  * Neutral
+  * Tired
+  * Stressed
+
+Store selected mood.
+
+AI Schedule Generator Logic:
+
+Inputs:
+
+* Available Study Hours
+* Selected Subjects
+* Difficult Subject
+* Upcoming Exam Subject
+* Mood
+
+Rules:
+
+If Exam Exists:
+
+* Give highest priority to exam subject.
+
+If Difficult Subject Exists:
+
+* Allocate extra study time.
+
+Mood Rules:
+
+Happy:
+
+* Longer focused study sessions.
+
+Neutral:
+
+* Balanced study schedule.
+
+Tired:
+
+* Short study sessions with 10-minute breaks.
+
+Stressed:
+
+* Light study plan with revision sessions.
+
+Generate timetable automatically.
+
+Example Output:
+
+4:00 PM - 5:00 PM → DBMS
+5:00 PM - 5:10 PM → Break
+5:10 PM - 6:00 PM → Operating Systems
+6:00 PM - 6:10 PM → Break
+6:10 PM - 7:00 PM → AI
+
+Progress Module:
+
+* Completed Tasks
+* Study Hours Completed
+* Daily Productivity Score
+* Study Streak Counter
+
+Database Tables:
+
+Users
+
+* id
+* name
+* email
+* password
+* branch
+* year
+* semester
+
+DailyPlans
+
+* id
+* user_id
+* study_hours
+* selected_subjects
+* difficult_subject
+* exam_subject
+* exam_date
+* mood
+* generated_schedule
+
+Progress
+
+* id
+* user_id
+* completed_tasks
+* productivity_score
+* study_streak
+
+UI Requirements:
+
+* Modern student-friendly design
+* Indigo color theme
+* Mobile responsive
+* Sidebar navigation
+* Dashboard cards
+* Beautiful schedule cards
+
+Generate:
+
+* Complete project structure
+* All Flask files
+* HTML templates
+* CSS styling
+* SQLite database
+* Working CRUD operations
+* Working schedule generation algorithm
+* Sample data for testing
+
+The application should run immediately after executing:
+
+python app.py
+
+and open successfully in Replit.

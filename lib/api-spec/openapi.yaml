@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: StudyMood AI API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: profile
+    description: Student profile
+  - name: plans
+    description: Daily study plans
+  - name: progress
+    description: Study progress
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,231 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout the current student
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current logged-in user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get student profile
+      responses:
+        "200":
+          description: Student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update student profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /plans:
+    get:
+      operationId: getPlans
+      tags: [plans]
+      summary: Get recent daily plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+    post:
+      operationId: createPlan
+      tags: [plans]
+      summary: Create and generate a new daily study plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanInput"
+      responses:
+        "201":
+          description: Created plan with generated schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /plans/{id}:
+    get:
+      operationId: getPlan
+      tags: [plans]
+      summary: Get a single plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Plan detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get study progress and stats
+      responses:
+        "200":
+          description: Progress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+    patch:
+      operationId: updateProgress
+      tags: [progress]
+      summary: Update progress (mark tasks done, update hours)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressUpdate"
+      responses:
+        "200":
+          description: Updated progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [plans]
+      summary: Get dashboard summary (today's plan, streak, score)
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +263,218 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        branch:
+          type: ["string", "null"]
+        year:
+          type: ["string", "null"]
+        semester:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, name, email, branch, year, semester, createdAt]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        message:
+          type: string
+      required: [user, message]
+
+    RegisterInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        branch:
+          type: string
+        year:
+          type: string
+        semester:
+          type: string
+      required: [name, email, password]
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        branch:
+          type: ["string", "null"]
+        year:
+          type: ["string", "null"]
+        semester:
+          type: ["string", "null"]
+      required: [id, name, email, branch, year, semester]
+
+    ProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        branch:
+          type: string
+        year:
+          type: string
+        semester:
+          type: string
+
+    ScheduleBlock:
+      type: object
+      properties:
+        startTime:
+          type: string
+        endTime:
+          type: string
+        subject:
+          type: string
+        type:
+          type: string
+          enum: [study, break]
+        duration:
+          type: integer
+      required: [startTime, endTime, subject, type, duration]
+
+    Plan:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        studyHours:
+          type: integer
+        selectedSubjects:
+          type: array
+          items:
+            type: string
+        difficultSubject:
+          type: ["string", "null"]
+        examSubject:
+          type: ["string", "null"]
+        examDate:
+          type: ["string", "null"]
+        mood:
+          type: string
+          enum: [happy, neutral, tired, stressed]
+        generatedSchedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleBlock"
+        createdAt:
+          type: string
+        date:
+          type: string
+      required: [id, userId, studyHours, selectedSubjects, difficultSubject, examSubject, examDate, mood, generatedSchedule, createdAt, date]
+
+    PlanInput:
+      type: object
+      properties:
+        studyHours:
+          type: integer
+          minimum: 1
+          maximum: 12
+        selectedSubjects:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        difficultSubject:
+          type: ["string", "null"]
+        examSubject:
+          type: ["string", "null"]
+        examDate:
+          type: ["string", "null"]
+        mood:
+          type: string
+          enum: [happy, neutral, tired, stressed]
+      required: [studyHours, selectedSubjects, mood]
+
+    Progress:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        completedTasks:
+          type: integer
+        studyHoursCompleted:
+          type: number
+        productivityScore:
+          type: integer
+        studyStreak:
+          type: integer
+        totalPlans:
+          type: integer
+      required: [id, userId, completedTasks, studyHoursCompleted, productivityScore, studyStreak, totalPlans]
+
+    ProgressUpdate:
+      type: object
+      properties:
+        completedTasksDelta:
+          type: integer
+        studyHoursCompletedDelta:
+          type: number
+
+    Dashboard:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        todayPlan:
+          $ref: "#/components/schemas/Plan"
+          nullable: true
+        progress:
+          $ref: "#/components/schemas/Progress"
+        recentPlans:
+          type: array
+          items:
+            $ref: "#/components/schemas/Plan"
+      required: [user, progress, recentPlans]
