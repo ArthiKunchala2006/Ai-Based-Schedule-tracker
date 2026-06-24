@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "./auth-provider";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { BrainCircuit, LayoutDashboard, CalendarPlus, History, BarChart3, UserCircle, LogOut, ScanFace, BookOpen } from "lucide-react";
+import { BrainCircuit, LayoutDashboard, CalendarPlus, History, BarChart3, UserCircle, LogOut, ScanFace, BookOpen, BookMarked } from "lucide-react";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -17,6 +17,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/mood", label: "Scan Mood", icon: ScanFace },
     { href: "/doubts", label: "Doubt Assistance", icon: BookOpen },
+    { href: "/subjects", label: "My Subjects", icon: BookMarked },
     { href: "/plan/new", label: "New Plan", icon: CalendarPlus },
     { href: "/plans", label: "Plan History", icon: History },
     { href: "/progress", label: "Progress", icon: BarChart3 },

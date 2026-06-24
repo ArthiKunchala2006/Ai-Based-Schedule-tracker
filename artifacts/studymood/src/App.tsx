@@ -15,6 +15,7 @@ import ProgressPage from "@/pages/progress";
 import Profile from "@/pages/profile";
 import MoodDetection from "@/pages/mood-detection";
 import DoubtAssistance from "@/pages/doubt-assistance";
+import MySubjects from "@/pages/my-subjects";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,6 +58,7 @@ function Router() {
         <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
         <Route path="/mood" component={() => <ProtectedRoute component={MoodDetection} />} />
         <Route path="/doubts" component={() => <ProtectedRoute component={DoubtAssistance} />} />
+        <Route path="/subjects" component={() => <ProtectedRoute component={MySubjects} />} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>
